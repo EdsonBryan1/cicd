@@ -130,6 +130,12 @@ jobs:
             echo "===== CHECK GIT CONFIGURATION ====="
             git config --show-origin --name-only --get-regexp 'url\..*\.insteadof|http\..*|credential\..*' || true
 
+            echo "===== REMOVE OLD GITHUB AUTH HEADER ====="
+            git config --local --unset-all http.https://github.com/.extraheader || true
+
+            echo "===== TEST PUBLIC GITHUB ACCESS ====="
+            git ls-remote https://github.com/EdsonBryan1/cicd.git HEAD
+
             echo "===== TEST PUBLIC GITHUB ACCESS ====="
             git ls-remote https://github.com/EdsonBryan1/cicd.git HEAD || echo "DIRECT GITHUB ACCESS FAILED"
 
