@@ -119,17 +119,43 @@ jobs:
           port: 22
           script: |
             cd /home/ebryan/htdocs/ebryan.web.id
+
+            echo "===== CHECK GIT REMOTE ====="
             git config --global --add safe.directory /home/ebryan/htdocs/ebryan.web.id
-            git fetch origin main
+            git remote -v
+
+            echo "===== TEST PUBLIC GITHUB ACCESS ====="
+            git ls-remote https://github.com/EdsonBryan1/cicd.git HEAD || echo "DIRECT GITHUB ACCESS FAILED"
+
+            echo "===== FETCH LATEST CODE ====="
+            if ! git fetch origin main; then
+              echo "ERROR: Git fetch failed. Deployment stopped."
+              exit 1
+            fi
+
+            echo "===== RESET TO LATEST CODE ====="
             git reset --hard origin/main
+
+            echo "===== INSTALL VENDOR ====="
             rm -rf vendor
             tar -xzf vendor.tar.gz
             rm -f vendor.tar.gz
-            if [ ! -f .env ]; then cp .env.example .env; fi
-            php artisan key:generate --force
-            chmod -R 775 storage bootstrap/cache
-            chown -R ebryan:ebryan storage bootstrap/cache
+
+            echo "===== CHECK ENVIRONMENT ====="
+            if [ ! -f .env ]; then
+              cp .env.example .env
+            fi
+
+            if ! grep -q '^APP_KEY=base64:' .env; then
+              php artisan key:generate --force
+            fi
+
+            echo "===== RUN MIGRATIONS ====="
             php artisan migrate --force
+
+            echo "===== CLEAR AND CACHE CONFIGURATION ====="
             php artisan config:clear
             php artisan cache:clear
             php artisan config:cache
+
+            echo "===== DEPLOYMENT COMMANDS FINISHED ====="
