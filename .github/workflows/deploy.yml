@@ -124,6 +124,12 @@ jobs:
             git config --global --add safe.directory /home/ebryan/htdocs/ebryan.web.id
             git remote -v
 
+            echo "===== TEST HTTPS CONNECTION ====="
+            curl -sS -o /dev/null -w "GitHub HTTP Status: %{http_code}\n" https://github.com/EdsonBryan1/cicd
+
+            echo "===== CHECK GIT CONFIGURATION ====="
+            git config --show-origin --name-only --get-regexp 'url\..*\.insteadof|http\..*|credential\..*' || true
+
             echo "===== TEST PUBLIC GITHUB ACCESS ====="
             git ls-remote https://github.com/EdsonBryan1/cicd.git HEAD || echo "DIRECT GITHUB ACCESS FAILED"
 
